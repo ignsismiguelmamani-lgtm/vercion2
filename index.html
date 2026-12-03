@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Mercados y Ferias Municipales</title>
+    <link rel="stylesheet" href="estilos.css">
+    <meta name="description" content="Sistema integral de gestión de mercados, ferias, patentes, pagos, inspección QR, reportes y solicitudes municipales">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+
+    <!-- PANTALLA DE INICIO DE SESION -->
+    <div id="login">
+        <div class="login-caja">
+            <h1>Acceso al Sistema</h1>
+            <h3>Gestión de Mercados y Ferias Municipales</h3>
+
+            <input type="text" id="usuario" placeholder="Ingrese su usuario">
+            <input type="password" id="contrasena" placeholder="Ingrese su contraseña">
+
+            <button type="button" onclick="iniciarSesion()">Ingresar</button>
+            <button type="button" class="btn-cliente-libre" onclick="ingresarComoCliente()">
+                Ingresar como cliente (acceso libre)
+            </button>
+
+            <p id="mensaje"></p>
+            <div class="ayuda-acceso">
+                <strong>Cuentas del sistema:</strong><br>
+                Administrador: <code>admin</code> / <code>12345</code><br>
+                Cajero: <code>cajero</code> / <code>caja123</code><br>
+                Inspector: <code>inspector</code> / <code>insp123</code><br>
+                Encargado de Reportes: <code>reportes</code> / <code>rep123</code><br>
+                Secretario Municipal: <code>secretario</code> / <code>sec123</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- SISTEMA PRINCIPAL (ADMINISTRADOR) -->
+    <div id="sistema" style="display:none;">
+        <header>
+            <h1>Gestión de Mercados y Ferias Municipales</h1>
+            <p>Panel General de Administración — Control integral conectado</p>
+        </header>
+
+        <nav>
+            <button type="button" onclick="mostrarInicio()">Inicio</button>
+            <button type="button" onclick="mostrarComerciantes()">Comerciantes</button>
+            <button type="button" onclick="mostrarPuestos()">Puestos y Ferias</button>
+            <button type="button" onclick="mostrarPatentes()">Patentes</button>
+            <button type="button" onclick="mostrarPagos()">Pagos</button>
+            <button type="button" onclick="mostrarMapaPuestos()">Mapa de puestos</button>
+            <button type="button" onclick="mostrarReportesAdmin()">Reportes (${obtenerTotalReportes()})</button>
+            <button type="button" onclick="mostrarSolicitudesAdmin()">Solicitudes (${obtenerTotalSolicitudes()})</button>
+            <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+        </nav>
+
+        <main id="contenido">
+            <h2>Panel principal</h2>
+            <p>Bienvenido al sistema de gestión municipal.</p>
+        </main>
+    </div>
+
+    <!-- INTERFAZ INDEPENDIENTE DEL CAJERO -->
+    <div id="sistemaCajero" style="display:none;">
+        <header class="encabezado-cajero">
+            <h1>Panel de Caja</h1>
+            <p>Registro de pagos y consulta de comprobantes (solo lectura en historial)</p>
+        </header>
+
+        <nav class="nav-cajero">
+            <button type="button" onclick="mostrarCaja()">Registrar pago</button>
+            <button type="button" onclick="mostrarHistorialCajero()">Historial de pagos</button>
+            <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+        </nav>
+
+        <main id="contenidoCajero">
+            <h2>Bienvenido al área de caja</h2>
+            <p>Desde aquí puedes registrar pagos y consultar el historial.</p>
+        </main>
+    </div>
+
+    <!-- INTERFAZ EXCLUSIVA DEL INSPECTOR MUNICIPAL -->
+    <div id="sistemaInspector" style="display:none;">
+        <header class="encabezado-inspector">
+            <h1>Panel de Inspección Municipal</h1>
+            <p>Fiscalización de puestos y verificación autorizada de credenciales QR</p>
+        </header>
+
+        <nav class="nav-inspector">
+            <button type="button" onclick="mostrarEscanerInspector()">Escáner QR de Puesto</button>
+            <button type="button" onclick="mostrarConsultaPuestosInspector()">Lista de Puestos (Solo lectura)</button>
+            <button type="button" onclick="mostrarHistorialInspecciones()">Bitácora de Inspecciones</button>
+            <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+        </nav>
+
+        <main id="contenidoInspector">
+            <h2>Bienvenido, Inspector Municipal</h2>
+            <p>Utiliza el escáner autorizado para verificar los datos privados de cada puesto.</p>
+        </main>
+    </div>
+
+    <!-- INTERFAZ DEL ENCARGADO DE REPORTES -->
+    <div id="sistemaReportes" style="display:none;">
+        <header class="encabezado-reportes">
+            <h1>Gestión de Reportes Ciudadanos</h1>
+            <p>Atención, seguimiento y resolución de reportes enviados desde el portal del cliente</p>
+        </header>
+
+        <nav class="nav-reportes">
+            <button type="button" onclick="mostrarPanelReportes('reportes')">Reportes de Clientes</button>
+            <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+        </nav>
+
+        <main id="contenidoReportes">
+            <h2>Bienvenido al área de Reportes</h2>
+            <p>Aquí llegan los reportes enviados por los ciudadanos/clientes.</p>
+        </main>
+    </div>
+
+    <!-- INTERFAZ DEL SECRETARIO MUNICIPAL -->
+    <div id="sistemaSecretario" style="display:none;">
+        <header class="encabezado-secretario">
+            <h1>Secretaría Municipal</h1>
+            <p>Recepción, revisión y gestión de solicitudes ciudadanas y trámites</p>
+        </header>
+
+        <nav class="nav-secretario">
+            <button type="button" onclick="mostrarPanelSolicitudes('secretario')">Solicitudes Recibidas</button>
+            <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+        </nav>
+
+        <main id="contenidoSecretario">
+            <h2>Bienvenido, Secretario Municipal</h2>
+            <p>Aquí se gestionan exclusivamente las solicitudes enviadas por los ciudadanos.</p>
+        </main>
+    </div>
+
+    <!-- INTERFAZ PUBLICA DEL CLIENTE -->
+    <div id="sistemaCliente" style="display:none;">
+        <header class="encabezado-cliente">
+            <h1>Portal del Ciudadano</h1>
+            <p>Información de puestos y ferias, envío de solicitudes y reportes</p>
+        </header>
+
+        <nav class="nav-cliente">
+            <button type="button" onclick="mostrarInicioCliente()">Inicio</button>
+            <button type="button" onclick="mostrarPuestosCliente()">Consultar puestos y ferias</button>
+            <button type="button" onclick="mostrarSolicitudesCliente()">Enviar solicitud</button>
+            <button type="button" onclick="mostrarReporteCliente()">Reportar problema</button>
+            <button type="button" onclick="cerrarSesion()">Salir del portal</button>
+        </nav>
+
+        <main id="contenidoCliente">
+            <h2>Bienvenido al portal ciudadano</h2>
+            <p>Consulta información pública y envía solicitudes o reportes al mercado municipal.</p>
+        </main>
+    </div>
+
+    <script src="funciones.js" defer></script>
+
+</body>
+</html>
